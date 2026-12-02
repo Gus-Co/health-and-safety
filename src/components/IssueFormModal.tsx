@@ -78,21 +78,10 @@ export default function IssueFormModal({ onClose, onSaved }: {
     }
   };
 
-  const generateCertNumber = async (): Promise<string> => {
-    const year = new Date().getFullYear();
-    const { count } = await supabase
-      .from('certificates')
-      .select('*', { count: 'exact', head: true });
-    const seq = String((count || 0) + 1).padStart(4, '0');
-    return `CV-${year}-${seq}`;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
-
-    const certNumber = await generateCertNumber();
 
     const { data: inserted, error: insertError } = await supabase
       .from('certificates')
@@ -107,9 +96,8 @@ export default function IssueFormModal({ onClose, onSaved }: {
         nqf_level: form.nqf_level || null,
         credits: form.credits || null,
         assessor_no: form.assessor_no || null,
-        certificate_number: certNumber,
       })
-      .select('id')
+      .select('id, certificate_number')
       .single();
 
     if (insertError || !inserted) {
@@ -133,7 +121,7 @@ export default function IssueFormModal({ onClose, onSaved }: {
         course_date: form.course_date,
         expiry_date: form.expiry_date || null,
         issuer_name: form.issuer_name,
-        certificate_number: certNumber,
+        certificate_number: inserted.certificate_number,
         saqa_id: form.saqa_id || null,
         nqf_level: form.nqf_level || null,
         credits: form.credits || null,
